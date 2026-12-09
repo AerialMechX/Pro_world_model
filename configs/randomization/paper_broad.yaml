@@ -1,0 +1,627 @@
+name: paper_broad
+mixture:
+  exact_nominal: 0.1
+  id: 0.75
+  boundary: 0.15
+boundary_edge_probability: 0.25
+rules:
+- kind: none
+  patterns:
+  - simulation.*
+  - '*orientation*'
+  - '*.axis*'
+  - propulsion.spin_directions*
+  - propulsion.propeller.blade_count
+  - propulsion.propeller.reference_air_density
+  - propulsion.propeller.thrust_coefficient_ct
+  - propulsion.propeller.torque_coefficient_cq
+  - propulsion.battery.cell_count
+  - propulsion.esc.rated_continuous_current
+  - propulsion.motor.friction_smoothing_speed
+  - arm.joints*.lower_limit
+  - arm.joints*.upper_limit
+  - arm.joints*.velocity_limit
+  - arm.joints*.servo.gear_ratio
+  - arm.joints*.servo.encoder_counts_per_revolution
+  - arm.joints*.servo.bus_rate
+  - arm.joints*.servo.profile_*
+  - arm.joints*.servo.friction_smoothing_velocity
+  - arm.joints*.servo.position_i_gain
+  - arm.joints*.servo.stall_current
+  - arm.joints*.servo.current_limit
+  - gripper.*_threshold
+  - gripper.contact_radius
+  - ground.height
+  - payload.ground_height
+  - arm.home_position*
+  - arm.contact_radius
+  - ground.table_*
+  - payload.grasp_position*
+- kind: scale
+  patterns:
+  - airframe.mass
+  id:
+  - 0.94
+  - 1.06
+  boundary:
+  - 0.82
+  - 1.18
+- kind: offset
+  patterns:
+  - airframe.center_of_mass*
+  id:
+  - -0.01
+  - 0.01
+  boundary:
+  - -0.02
+  - 0.02
+  per_element: true
+- kind: scale
+  patterns:
+  - airframe.inertia*
+  id:
+  - 0.9
+  - 1.1
+  boundary:
+  - 0.75
+  - 1.3
+- kind: scale
+  patterns:
+  - airframe.*_drag*
+  id:
+  - 0.7
+  - 1.4
+  boundary:
+  - 0.35
+  - 2.2
+- kind: scale
+  patterns:
+  - airframe.landing_contact_points*
+  id:
+  - 0.97
+  - 1.03
+  boundary:
+  - 0.9
+  - 1.1
+- kind: scale
+  patterns:
+  - propulsion.rotor_positions*
+  id:
+  - 0.98
+  - 1.02
+  boundary:
+  - 0.95
+  - 1.05
+- kind: scale
+  patterns:
+  - propulsion.thrust_variation*
+  - propulsion.torque_variation*
+  id:
+  - 0.97
+  - 1.03
+  boundary:
+  - 0.93
+  - 1.07
+  per_element: true
+- kind: scale
+  patterns:
+  - propulsion.propeller.thrust_coefficient
+  id:
+  - 0.88
+  - 1.12
+  boundary:
+  - 0.7
+  - 1.3
+- kind: scale
+  patterns:
+  - propulsion.propeller.torque_coefficient
+  id:
+  - 0.85
+  - 1.15
+  boundary:
+  - 0.65
+  - 1.35
+- kind: scale
+  patterns:
+  - propulsion.propeller.inertia
+  - propulsion.motor.rotor_inertia
+  id:
+  - 0.75
+  - 1.3
+  boundary:
+  - 0.5
+  - 1.8
+- kind: scale
+  patterns:
+  - propulsion.propeller.diameter
+  id:
+  - 0.99
+  - 1.01
+  boundary:
+  - 0.97
+  - 1.03
+- kind: scale
+  patterns:
+  - propulsion.propeller.rotor_drag_coefficient
+  id:
+  - 0.6
+  - 1.5
+  boundary:
+  - 0.25
+  - 2.6
+- kind: scale
+  patterns:
+  - propulsion.motor.velocity_constant
+  id:
+  - 0.97
+  - 1.03
+  boundary:
+  - 0.92
+  - 1.08
+- kind: scale
+  patterns:
+  - propulsion.motor.winding_resistance
+  id:
+  - 0.7
+  - 1.4
+  boundary:
+  - 0.5
+  - 1.8
+- kind: scale
+  patterns:
+  - propulsion.motor.no_load_current
+  id:
+  - 0.6
+  - 1.5
+  boundary:
+  - 0.3
+  - 2.2
+- kind: scale
+  patterns:
+  - propulsion.esc.current_limit
+  id:
+  - 1.0
+  - 1.0
+  boundary:
+  - 0.6
+  - 1.0
+- kind: absolute
+  patterns:
+  - propulsion.esc.idle_duty
+  id:
+  - 0.03
+  - 0.08
+  boundary:
+  - 0.0
+  - 0.12
+- kind: absolute
+  patterns:
+  - propulsion.esc.command_latency
+  id:
+  - 0.001
+  - 0.01
+  boundary:
+  - 0.0
+  - 0.022
+- kind: absolute
+  patterns:
+  - propulsion.battery.open_circuit_voltage
+  id:
+  - 21.6
+  - 24.6
+  boundary:
+  - 21
+  - 25.2
+- kind: scale
+  patterns:
+  - propulsion.battery.internal_resistance
+  id:
+  - 0.6
+  - 1.8
+  boundary:
+  - 0.4
+  - 3.0
+- kind: offset
+  patterns:
+  - arm.joints*.parent_position*
+  id:
+  - -0.004
+  - 0.004
+  boundary:
+  - -0.01
+  - 0.01
+  per_element: true
+- kind: offset
+  patterns:
+  - arm.joints*.zero_offset
+  id:
+  - -0.02
+  - 0.02
+  boundary:
+  - -0.05
+  - 0.05
+- kind: scale
+  patterns:
+  - arm.joints*.end_stop_*
+  id:
+  - 0.7
+  - 1.4
+  boundary:
+  - 0.4
+  - 2.0
+- kind: scale
+  patterns:
+  - arm.links*.mass
+  - gripper.mass
+  id:
+  - 0.9
+  - 1.1
+  boundary:
+  - 0.75
+  - 1.3
+- kind: offset
+  patterns:
+  - arm.links*.center_of_mass*
+  - gripper.center_of_mass*
+  id:
+  - -0.006
+  - 0.006
+  boundary:
+  - -0.015
+  - 0.015
+  per_element: true
+- kind: scale
+  patterns:
+  - arm.links*.inertia*
+  - gripper.inertia*
+  id:
+  - 0.85
+  - 1.15
+  boundary:
+  - 0.65
+  - 1.4
+- kind: scale
+  patterns:
+  - arm.links*.drag_coefficient
+  - gripper.drag_coefficient
+  id:
+  - 0.6
+  - 1.6
+  boundary:
+  - 0.3
+  - 2.5
+- kind: offset
+  patterns:
+  - arm.end_effector_position*
+  id:
+  - -0.004
+  - 0.004
+  boundary:
+  - -0.01
+  - 0.01
+  per_element: true
+- kind: scale
+  patterns:
+  - arm.joints*.servo.supply_voltage
+  id:
+  - 0.97
+  - 1.03
+  boundary:
+  - 0.9
+  - 1.05
+- kind: scale
+  patterns:
+  - arm.joints*.servo.stall_torque
+  id:
+  - 0.85
+  - 1.1
+  boundary:
+  - 0.65
+  - 1.15
+- kind: scale
+  patterns:
+  - arm.joints*.servo.no_load_speed
+  id:
+  - 0.9
+  - 1.1
+  boundary:
+  - 0.75
+  - 1.15
+- kind: scale
+  patterns:
+  - arm.joints*.servo.motor_rotor_inertia
+  id:
+  - 0.5
+  - 2.0
+  boundary:
+  - 0.25
+  - 3.0
+- kind: scale
+  patterns:
+  - arm.joints*.servo.viscous_friction
+  - arm.joints*.servo.coulomb_friction
+  id:
+  - 0.5
+  - 2.0
+  boundary:
+  - 0.25
+  - 3.0
+- kind: scale
+  patterns:
+  - arm.joints*.servo.position_p_gain
+  id:
+  - 0.6
+  - 1.6
+  boundary:
+  - 0.35
+  - 2.5
+- kind: absolute
+  patterns:
+  - arm.joints*.servo.position_d_gain
+  id:
+  - 0.0
+  - 0.2
+  boundary:
+  - 0.0
+  - 0.5
+- kind: absolute
+  patterns:
+  - arm.joints*.servo.command_latency
+  id:
+  - 0.002
+  - 0.01
+  boundary:
+  - 0.0
+  - 0.025
+- kind: scale
+  patterns:
+  - gripper.time_constant
+  - gripper.damping_ratio
+  id:
+  - 0.8
+  - 1.25
+  boundary:
+  - 0.5
+  - 1.6
+- kind: scale
+  patterns:
+  - gripper.minimum_opening
+  - gripper.maximum_opening
+  id:
+  - 0.97
+  - 1.03
+  boundary:
+  - 0.9
+  - 1.1
+- kind: scale
+  patterns:
+  - gripper.capture_*
+  id:
+  - 0.9
+  - 1.1
+  boundary:
+  - 0.7
+  - 1.3
+- kind: scale
+  patterns:
+  - gripper.maximum_holding_*
+  id:
+  - 0.7
+  - 1.3
+  boundary:
+  - 0.35
+  - 1.6
+- kind: offset
+  patterns:
+  - sensor.imu_position*
+  id:
+  - -0.003
+  - 0.003
+  boundary:
+  - -0.008
+  - 0.008
+  per_element: true
+- kind: scale
+  patterns:
+  - sensor.*_noise_std
+  id:
+  - 0.7
+  - 1.5
+  boundary:
+  - 0.35
+  - 2.2
+- kind: absolute
+  patterns:
+  - sensor.accelerometer_bias_std
+  id:
+  - 0.0
+  - 0.05
+  boundary:
+  - 0.0
+  - 0.12
+- kind: absolute
+  patterns:
+  - sensor.gyroscope_bias_std
+  id:
+  - 0.0
+  - 0.01
+  boundary:
+  - 0.0
+  - 0.025
+- kind: absolute
+  patterns:
+  - sensor.velocity_bias_std
+  id:
+  - 0.0
+  - 0.03
+  boundary:
+  - 0.0
+  - 0.08
+- kind: absolute
+  patterns:
+  - sensor.joint_position_bias_std
+  id:
+  - 0.0
+  - 0.008
+  boundary:
+  - 0.0
+  - 0.02
+- kind: absolute
+  patterns:
+  - sensor.joint_torque_bias_std
+  id:
+  - 0.0
+  - 0.02
+  boundary:
+  - 0.0
+  - 0.05
+- kind: absolute
+  patterns:
+  - sensor.observation_delay
+  id:
+  - 0.0
+  - 0.012
+  boundary:
+  - 0.0
+  - 0.03
+- kind: absolute
+  patterns:
+  - payload.mass
+  id:
+  - 0.3
+  - 0.45
+  boundary:
+  - 0.2
+  - 0.5
+- kind: scale
+  patterns:
+  - payload.dimensions*
+  id:
+  - 0.9
+  - 1.1
+  boundary:
+  - 0.8
+  - 1.2
+  per_element: false
+- kind: scale
+  patterns:
+  - payload.linear_drag
+  - payload.angular_drag
+  id:
+  - 0.7
+  - 1.4
+  boundary:
+  - 0.35
+  - 2.2
+- kind: scale
+  patterns:
+  - payload.restitution
+  - payload.resting_speed_threshold
+  id:
+  - 0.7
+  - 1.4
+  boundary:
+  - 0.3
+  - 2.0
+- kind: scale
+  patterns:
+  - payload.ground_friction
+  - ground.friction_coefficient
+  id:
+  - 0.75
+  - 1.3
+  boundary:
+  - 0.4
+  - 1.6
+- kind: scale
+  patterns:
+  - ground.normal_*
+  - ground.friction_smoothing_velocity
+  id:
+  - 0.7
+  - 1.4
+  boundary:
+  - 0.4
+  - 2.0
+- kind: scale
+  patterns:
+  - ground.maximum_ground_effect_gain
+  - ground.ground_effect_cutoff_radii
+  id:
+  - 0.9
+  - 1.1
+  boundary:
+  - 0.7
+  - 1.3
+- kind: absolute
+  patterns:
+  - disturbance.air_density
+  id:
+  - 1.1
+  - 1.25
+  boundary:
+  - 0.95
+  - 1.3
+- kind: offset
+  patterns:
+  - disturbance.wind_velocity_world*
+  id:
+  - -0.8
+  - 0.8
+  boundary:
+  - -1.8
+  - 1.8
+  per_element: true
+- kind: offset
+  patterns:
+  - disturbance.constant_force_world*
+  id:
+  - -0.1
+  - 0.1
+  boundary:
+  - -0.22
+  - 0.22
+  per_element: true
+- kind: offset
+  patterns:
+  - disturbance.constant_torque_body*
+  id:
+  - -0.012
+  - 0.012
+  boundary:
+  - -0.035
+  - 0.035
+  per_element: true
+- kind: absolute
+  patterns:
+  - disturbance.gust_standard_deviation
+  id:
+  - 0.0
+  - 0.18
+  boundary:
+  - 0.0
+  - 0.5
+- kind: scale
+  patterns:
+  - disturbance.gust_time_constant
+  id:
+  - 0.7
+  - 1.4
+  boundary:
+  - 0.4
+  - 2.2
+couplings:
+- target: airframe.inertia
+  scales_with_mass: airframe.mass
+- target: arm.links[0].inertia
+  scales_with_mass: arm.links[0].mass
+- target: arm.links[1].inertia
+  scales_with_mass: arm.links[1].mass
+- target: gripper.inertia
+  scales_with_mass: gripper.mass
+feasibility:
+  minimum_loaded_thrust_to_weight: 2.0
+  maximum_hover_throttle: 0.75
+  joint_gravity_torque_margin: 1.25
+  maximum_mass_matrix_condition: 1000000.0
+  maximum_attempts: 64

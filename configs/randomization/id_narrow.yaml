@@ -1,0 +1,7 @@
+name: id_narrow
+extends: paper_broad
+mixture:
+  exact_nominal: 0.2
+  id: 0.8
+  boundary: 0.0
+range_scale: 0.5

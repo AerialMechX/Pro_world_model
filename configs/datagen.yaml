@@ -1,0 +1,131 @@
+output_dir: data/trajectories
+hardware_config: configs/hardware/tarot_real.yaml
+simulation_config: configs/simulation/default.yaml
+num_trajectories: 20000
+duration_s: 10.0
+seed: 20261114
+scenarios:
+- hover_free_flight
+- independent_arm_motion
+- simultaneous_vehicle_arm_motion
+- payload_transport
+- release
+- aggressive_coupled_manoeuvres
+rates:
+  physics_hz: 500
+  control_hz: 100
+  log_hz: 100
+randomization:
+  profile: tarot_real
+  group_size: 4
+reference_group_size: 1
+max_attempts: 3
+workers: 4
+backend: numba
+action_interface: body_rate_thrust
+keep_failed_episodes: true
+heading_range_rad: 3.141592653589793
+hover_altitude_m:
+- 1.0
+- 2.0
+limits:
+  max_linear_speed_mps: 8.0
+  max_angular_speed_radps: 8.0
+  max_joint_speed_radps: 8.0
+flight_stack:
+  rate_p:
+  - 0.15
+  - 0.15
+  - 0.15
+  rate_i:
+  - 0.2
+  - 0.2
+  - 0.1
+  rate_d:
+  - 0.003
+  - 0.003
+  - 0.0
+  rate_ff:
+  - 0.0
+  - 0.0
+  - 0.0
+  integral_limit:
+  - 0.3
+  - 0.3
+  - 0.3
+  gain_scale_range:
+  - 0.75
+  - 1.2
+  rate_limit_radps:
+  - 3.84
+  - 3.84
+  - 3.49
+  gyro_cutoff_hz: 40.0
+  derivative_cutoff_hz: 20.0
+  command_delay_s: 0.006
+  yaw_torque_cutoff_hz: 2.0
+  yaw_gain_scale_range:
+  - 0.6
+  - 1.1
+  thrust_calibration: hover_load
+  rate_exploration_radps: 1.0
+  thrust_exploration_fraction: 0.15
+  sensor_rates_hz:
+  - 500
+  - 100
+  - 100
+  - 100
+  - 20
+  - 20
+  sensor_delays_s:
+  - 0.006
+  - 0.004
+  - 0.002
+  - 0.01
+  - 0.01
+  - 0.06
+  sensor_rate_choices_hz:
+  - null
+  - - 100
+    - 125
+    - 250
+  - - 100
+    - 125
+    - 250
+  - null
+  - null
+  - null
+  gyro_bias_walk_std: 0.0002
+  accel_bias_walk_std: 0.002
+  odometry_position_walk_std: 0.002
+exploration:
+  enabled: true
+  episode_probability: 0.8
+  motor_frequency_hz:
+  - 1.0
+  - 8.0
+  servo_frequency_hz:
+  - 0.3
+  - 3.0
+collection:
+  mode: planner_mix
+  planner_config: configs/mpc.yaml
+  task_config: configs/task.yaml
+  envelope: configs/hardware/envelope.yaml
+  teacher_mix:
+    geometric: 0.3
+    nominal_mpc: 0.35
+    sampled_mpc: 0.35
+  sample_probability: 0.6
+  ee_task_fraction: 0.3
+  arm_probability: 0.8
+  arm_amplitude_rad:
+  - 0.1
+  - 0.6
+  arm_frequency_hz:
+  - 0.2
+  - 2.0
+  arm_max_speed_radps: 2.0
+  branch_snapshots: 4
+  branch_per_snapshot: 4
+  branch_duration_s: 0.8

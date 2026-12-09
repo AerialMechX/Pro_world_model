@@ -1,0 +1,15 @@
+ee_position: 100.0
+ee_orientation: 0.0
+ee_velocity: 3.0
+base_position: 2.0
+base_orientation: 0.2
+base_velocity: 2.0
+base_rate: 0.03
+joint_posture: 0.1
+joint_velocity: 0.02
+control: 0.02
+slew: 0.02
+terminal: 1.0
+barrier: 100.0
+support: 0.1
+support_sigma: 4.0

@@ -1,0 +1,730 @@
+schema_version: 1
+robot_name: tarot_2dof_arm
+description: 'Real hardware: Tarot quad (motor centres 0.241 m from the centre, USD), Flycat iRotor 5010-750KV,
+  10 in props (USD; consistent with the flight-identified thrust coefficient and rotor lag), 6S 5.2 Ah LiPo, two
+  XM430-W210-T servos and an XC330 gripper. Flying mass 2.85 kg. Arm from arm_2dof.urdf; propulsion and servo identified
+  from the 2026-11-11/12 flights (scripts/real_flight_sysid.py).'
+airframe:
+  mass:
+    value: 2.649
+    unit: kg
+    source: measured
+    note: 'Measured flying mass 2.85 kg (user) minus the moving arm of arm_2dof.urdf: upper link 0.050, forearm
+      0.150 (elbow XM430, tube and gripper lumped, as in the URDF) and the wrist link 0.001 kg (here the gripper
+      mass). The fixed shoulder XM430 (URDF l1_link, 0.082 kg) is part of the airframe.'
+  center_of_mass:
+    value:
+    - -0.011
+    - 0.007
+    - 0.031
+    unit: m
+    source: measured
+    note: 'x, y: centre of thrust in HOVER on all 10 flights (rotor thrusts from ESC rpm; total y +6.5 +- 1 mm,
+      x 0 +- 1 mm with the arm at the hold pose shifting the total 10 mm forward), rescaled to the airframe alone.
+      z: USD base_link centre of mass (0.0307 m).'
+  inertia:
+    value:
+      xx: 0.08
+      yy: 0.049
+      zz: 0.062
+      xy: 0
+      xz: 0
+      yz: 0
+    unit: kg*m^2
+    source: measured
+    note: 'Flight lower bound: rotor torque (ESC rpm) to angular acceleration (H2 estimator, hold flights) gives
+      vehicle totals of at least 0.072 / 0.066 / 0.067 kg m^2, of which the arm at the hold pose is ~0.013 / 0.017
+      / 0.005 (airframe >= 0.059 / 0.049 / 0.062). Roll is raised to 0.080 so that the simulated PX4 rate loop lags
+      its setpoint like the real one (scripts/sim_response_check.py: 0.12 s roll, 0.10 s pitch real). The USD base_link
+      value (0.041 / 0.044 / 0.063) gives half the real lag and is below the bound.'
+  linear_drag:
+    value:
+    - 0.08
+    - 0.08
+    - 0.15
+    unit: N*s/m
+    source: provisional
+    note: Fuselage bluff-body term; scaled up from the X500 value for the larger frame. Not identified.
+  quadratic_drag:
+    value:
+    - 0.03
+    - 0.03
+    - 0.05
+    unit: N*s^2/m^2
+    source: provisional
+  angular_drag:
+    value:
+    - 0.012
+    - 0.012
+    - 0.018
+    unit: N*m*s/rad
+    source: provisional
+  landing_contact_points:
+    value:
+    - - 0.12
+      - 0.12
+      - -0.62
+    - - -0.12
+      - 0.12
+      - -0.62
+    - - -0.12
+      - -0.12
+      - -0.62
+    - - 0.12
+      - -0.12
+      - -0.62
+    unit: m
+    source: provisional
+    note: 'A stand 0.62 m below the body origin, below the lowest point the arm reaches (shoulder 0.133 m down,
+      0.4445 m of links: 0.578 m, plus the jaw). The real skids (USD) are only 0.226 m down, so on the ground the
+      arm hits the floor in most poses; the training episodes start in the air, and the stand only keeps the simulator
+      from contacting the arm with the ground.'
+propulsion:
+  rotor_positions:
+    value:
+    - - 0.17336
+      - -0.16706
+      - 0.02888
+    - - -0.1736
+      - 0.16679
+      - 0.02888
+    - - 0.17301
+      - 0.16714
+      - 0.02888
+    - - -0.17274
+      - -0.16779
+      - 0.02888
+    unit: m
+    source: measured
+    note: 'USD rotor joints (tarot_with_arm.usdc), PX4 order: front right, rear left, front left, rear right. Motor
+      centres 0.241 m from the centre: 482 mm motor-to-motor diagonal, confirmed by the user (2026-11-14; not the
+      650 mm of a stock Tarot 650).'
+  spin_directions:
+    value:
+    - 1
+    - 1
+    - -1
+    - -1
+    unit: '1'
+    source: measured
+    note: 'PX4 quad X: motors 1, 2 CCW, 3, 4 CW seen from above. Consistent with the flights: the yaw integrator
+      holds motors 1, 2 faster (see torque_variation). Wiring: MAIN outputs 1-4 drive motors 4, 1, 2, 3 (ESC telemetry
+      index = output channel).'
+  thrust_variation:
+    value:
+    - 1.0
+    - 1.0
+    - 1.0
+    - 1.0
+    unit: '1'
+    source: model_default
+  torque_variation:
+    value:
+    - 0.88
+    - 0.88
+    - 1.12
+    - 1.12
+    unit: '1'
+    source: measured
+    note: 'In hover the CCW rotors (1, 2) run 10-14 % more omega^2 than the CW rotors on all 10 flights: a steady
+      yaw torque of about 0.025 N m that PX4 trims with the yaw integrator. Its cause (motor mounts twisted by ~0.5
+      deg, or CW/CCW props that differ) is unknown; it is modelled as a CW/CCW split of the reaction torque that
+      gives the same rpm split. Thrust per rotor is assumed equal.'
+  propeller:
+    diameter:
+      value: 10.0
+      unit: in
+      source: measured
+      note: 10 in props, confirmed by the user (2026-11-14); USD prop mesh tip radius 0.127 m agrees, and so does
+        the flight-identified k_T (C_T 0.17 at 10 in). Used only for ground effect and the rotor-drag scale; thrust
+        uses thrust_coefficient below.
+    blade_count:
+      value: 2
+      unit: count
+      source: provisional
+    inertia:
+      value: 7.5e-05
+      unit: kg*m^2
+      source: measured
+      note: Motor rotor plus prop = 1.0e-4 kg m^2 (rotor time constant 100 ms at hover). ESC rpm lags the motor
+        command by a first-order 79 ms (spread 50-140 ms over 0.4-1.6 Hz) at the identified electrical damping 1.0e-3
+        N m s/rad; 100 ms also matches the real rate-loop lag in simulation. Split 7.5e-5 prop, 2.5e-5 motor bell
+        (guess).
+    reference_air_density:
+      value: 1.2
+      unit: kg/m^3
+      source: provisional
+      note: Indoor flight arena.
+    thrust_coefficient:
+      value: 1.806e-05
+      unit: N/(rad/s)^2
+      source: measured
+      note: m f_z = k_T sum(omega^2) on all airborne samples of 10 flights (mass 2.85 kg, vehicle_acceleration,
+        ESC rpm). Per-flight hover values 1.78-1.80e-5. Hover 5935 rpm.
+    torque_coefficient:
+      value: 3.34e-07
+      unit: N*m/(rad/s)^2
+      source: measured
+      note: From the motor steady state d V - k_e w = (R/k_t) k_Q w^2 + R I0 with R from the battery current (avionics
+        current 1.2 A assumed). k_Q / k_T = 0.0185 m. Mechanical hover power 323 W of 573 W drawn.
+    rotor_drag_coefficient:
+      value: 0.0001
+      unit: N*s/(m*rad)
+      source: provisional
+      note: Not identified (flights too slow).
+  motor:
+    velocity_constant:
+      value: 750
+      unit: rpm/V
+      source: manufacturer_spec
+      note: Flycat iRotor 5010-750KV (user).
+    winding_resistance:
+      value: 279
+      unit: mohm
+      source: measured
+      note: 'Lumped motor + ESC resistance from the flight current balance I_bus = sum(d (d V - k_e w)) / R + 1.2
+        A avionics. Higher than a bare 5010 winding: it carries the ESC losses. Unconstrained fit (R and avionics
+        current together) is ill-conditioned in hover.'
+    no_load_current:
+      value: 1.8
+      unit: A
+      source: measured
+      note: Lumped friction and iron loss from the same steady-state fit.
+    rotor_inertia:
+      value: 2.5e-05
+      unit: kg*m^2
+      source: provisional
+      note: Bell share of the identified 1.0e-4 kg m^2 rotating inertia (see propeller.inertia).
+    friction_smoothing_speed:
+      value: 5.0
+      unit: rad/s
+      source: model_default
+  esc:
+    rated_continuous_current:
+      value: 40
+      unit: A
+      source: provisional
+      note: ESC model not given. Full throttle draws about 34 A per motor in this model.
+    current_limit:
+      value: 40
+      unit: A
+      source: provisional
+    idle_duty:
+      value: 0.0551
+      unit: '1'
+      source: measured
+      note: 'actuator_outputs = 110 + 1887 u (40 flight means, rms 2.6): DShot output = 1999 (idle + (1 - idle)
+        u) with idle 0.0551, i.e. PX4 DSHOT_MIN 0.055.'
+    active_braking: true
+    command_latency:
+      value: 3
+      unit: ms
+      source: provisional
+      note: Not separable from the rotor lag in the flight data.
+  battery:
+    chemistry: LiPo
+    cell_count:
+      value: 6
+      unit: count
+      source: measured
+      note: 6S 5.2 Ah (user).
+    open_circuit_voltage:
+      value: 24.0
+      unit: V
+      source: measured
+      note: Open-circuit voltages fitted per flight 23.2-25.2 V; randomized 21.6-24.6 (21-25.2) by the profile.
+    internal_resistance:
+      value: 28
+      unit: mohm
+      source: measured
+      note: 'V = V0 - R_b I + drift per flight: median 28 mOhm (22-46 mOhm, one outlier). Hover draws 23-25 A at
+        23.3 V.'
+arm:
+  enabled: true
+  joints:
+  - name: shoulder
+    parent_position:
+      value:
+      - 0.0
+      - 0.0
+      - -132.7
+      unit: mm
+      source: measured
+      note: 'Survey calibration (eval_obst_7_slim): shoulder axis 187 mm below and 6.5 mm behind the FC core centre,
+        centred sideways; with the FC 54.3 mm above and 6.5 mm ahead of the body origin (USD) this is the USD l1_link
+        origin (0, 0, -0.1327).'
+    parent_orientation:
+      value:
+      - 0.0
+      - 0.0
+      - 0.0
+      unit: rpy_deg
+      source: measured
+    axis:
+      value:
+      - 0
+      - 1
+      - 0
+      unit: '1'
+      source: measured
+      note: 'Training convention (= the flight spec and /jepa/arm/state): q1 = upper arm below horizontal, 0 forward,
+        + down. URDF: zero hanging, axis -y, so q1 = pi/2 - q_urdf.'
+    zero_offset:
+      value: 0
+      unit: rad
+      source: measured
+      note: The logger already converts encoder counts to this convention (arm_calibration.yaml offset).
+    lower_limit:
+      value: 0.148
+      unit: rad
+      source: measured
+      note: URDF upper limit 1.4224 (forward end) -> 0.148. The servo travel window allows -0.243, but the flights
+        stop at 0.26 to keep the jaw clear of the props (README).
+    upper_limit:
+      value: 1.39
+      unit: rad
+      source: measured
+      note: URDF lower limit 0.2025 (hanging end) -> 1.368; travel window 1.373; the flights reached 1.384, so the
+        stop is set just above the highest recorded angle.
+    velocity_limit:
+      value: 4.0
+      unit: rad/s
+      source: provisional
+      note: Flights peaked at 1.65 rad/s; the logger refuses sweeps above 3.5 rad/s.
+    end_stop_stiffness:
+      value: 400.0
+      unit: N*m/rad
+      source: model_default
+    end_stop_transition:
+      value: 0.005
+      unit: rad
+      source: model_default
+    end_stop_damping:
+      value: 4
+      unit: N*m*s/rad
+      source: model_default
+    servo: &id001
+      model: XM430-W210-T
+      control_mode: position
+      supply_voltage:
+        value: 12
+        unit: V
+        source: measured
+      gear_ratio:
+        value: 212.6
+        unit: '1'
+        source: manufacturer_spec
+        reference: https://emanual.robotis.com/docs/en/dxl/x/xm430-w210/
+      stall_torque:
+        value: 3.0
+        unit: N*m
+        source: manufacturer_spec
+        reference: https://emanual.robotis.com/docs/en/dxl/x/xm430-w210/
+      no_load_speed:
+        value: 77
+        unit: rpm
+        source: manufacturer_spec
+      stall_current:
+        value: 2.3
+        unit: A
+        source: manufacturer_spec
+      current_limit:
+        value: 2.3
+        unit: A
+        source: provisional
+        note: Firmware limit not reported; the logger trips the sweep above 1.6 A.
+      motor_rotor_inertia:
+        value: 0.6
+        unit: g*cm^2
+        source: provisional
+        note: Reflected 2.7e-3 kg m^2 at the joint; with the URDF links the shoulder sees 0.0107 kg m^2, and the
+          shoulder current fit gives 0.012 kg m^2 (k_t from the datasheet).
+      viscous_friction:
+        value: 0.05
+        unit: N*m*s/rad
+        source: provisional
+      coulomb_friction:
+        value: 0.08
+        unit: N*m
+        source: measured
+        note: Shoulder current fit over the sweeps (sign(qd) term 0.064 A x 1.30 N m/A = 0.084 N m).
+      friction_smoothing_velocity:
+        value: 0.05
+        unit: rad/s
+        source: model_default
+      position_p_gain:
+        value: 16
+        unit: N*m/rad
+        source: measured
+        note: 'This simulator servo law fitted to the recorded shoulder sweeps (5 flights): kp 15 gives 0.009 rad
+          rms and the measured 35 ms equivalent lag (kp 24 of the CAD config: 0.015 rad, too fast); the gravity
+          droop at the hold pose (0.016 rad measured for 0.28 N m) gives 17. The elbow never moved in flight and
+          shares the shoulder value.'
+      position_d_gain:
+        value: 0.0
+        unit: N*m*s/rad
+        source: measured
+        note: Best fit with no extra damping; back-EMF (0.37 N m s/rad) damps the joint.
+      position_i_gain:
+        value: 0
+        unit: N*m/(rad*s)
+        source: measured
+        note: The hold droop stays constant through each flight (no integral action).
+      profile_velocity:
+        value: 0.0
+        unit: rad/s
+        source: measured
+        note: The logger streams goals at 100 Hz (at most 40 counts per tick) with no firmware profile.
+      profile_acceleration:
+        value: 0.0
+        unit: rad/s^2
+        source: measured
+      encoder_counts_per_revolution:
+        value: 4096
+        unit: count
+        source: manufacturer_spec
+      bus_rate:
+        value: 100
+        unit: Hz
+        source: measured
+        note: jepa_arm_logger.py RATE_HZ, /jepa/arm/state and /jepa/arm/command at 100 Hz.
+      command_latency:
+        value: 2
+        unit: ms
+        source: measured
+        note: The sweep fit is best with no latency beyond the 100 Hz bus sample-and-hold.
+  - name: elbow
+    parent_position:
+      value:
+      - 162.5
+      - 0.0
+      - 0.0
+      unit: mm
+      source: measured
+      note: arm_2dof.urdf elbow_joint origin (0.1625 m along the upper link).
+    parent_orientation:
+      value:
+      - 0.0
+      - 0.0
+      - 0.0
+      unit: rpy_deg
+      source: measured
+    axis:
+      value:
+      - 0
+      - 1
+      - 0
+      unit: '1'
+      source: measured
+      note: q2 = forearm relative to the upper arm, 0 in line, + further down; q2 = -q_urdf.
+    zero_offset:
+      value: 0
+      unit: rad
+      source: measured
+    lower_limit:
+      value: -1.965
+      unit: rad
+      source: measured
+      note: Servo travel window (raw 222 counts with the 2026-10-12 elbow calibration). URDF -> -2.121; the two
+        differ by ~0.15 rad (the URDF predates the horn re-seat?).
+    upper_limit:
+      value: 2.065
+      unit: rad
+      source: measured
+      note: URDF -> 2.065; travel window 2.230.
+    velocity_limit:
+      value: 4.0
+      unit: rad/s
+      source: provisional
+    end_stop_stiffness:
+      value: 400.0
+      unit: N*m/rad
+      source: model_default
+    end_stop_transition:
+      value: 0.005
+      unit: rad
+      source: model_default
+    end_stop_damping:
+      value: 4
+      unit: N*m*s/rad
+      source: model_default
+    servo: *id001
+  links:
+  - name: upper_link
+    mass:
+      value: 0.05
+      unit: kg
+      source: measured
+      note: arm_2dof.urdf l2_link.
+    center_of_mass:
+      value:
+      - 0.1184
+      - 0.0
+      - 0.0
+      unit: m
+      source: measured
+      note: URDF (0, 0, -0.1184) along the hanging link = 0.1184 m along the link here.
+    inertia:
+      value:
+        xx: 9.84e-07
+        yy: 0.0005329
+        zz: 0.0005329
+        xy: 0
+        xz: 0
+        yz: 0
+      unit: kg*m^2
+      source: measured
+      note: URDF, axes permuted to the link frame (link along x).
+    drag_coefficient:
+      value: 0.01
+      unit: N*s/m
+      source: provisional
+  - name: forearm
+    mass:
+      value: 0.15
+      unit: kg
+      source: measured
+      note: 'arm_2dof.urdf l3_link: elbow XM430, carbon tube and gripper lumped. The shoulder current and the hold
+        droop agree with the URDF gravity moment (within 3-15 %); weigh the forearm with the gripper and find its
+        balance point to confirm the 0.041 m centre of mass.'
+    center_of_mass:
+      value:
+      - 0.0414
+      - 0.0
+      - 0.0
+      unit: m
+      source: measured
+    inertia:
+      value:
+        xx: 5.21e-07
+        yy: 0.0005594
+        zz: 0.0005594
+        xy: 0
+        xz: 0
+        yz: 0
+      unit: kg*m^2
+      source: measured
+    drag_coefficient:
+      value: 0.01
+      unit: N*s/m
+      source: provisional
+  end_effector_position:
+    value:
+    - 287.0
+    - 0.0
+    - 0.0
+    unit: mm
+    source: measured
+    note: URDF wrist (0.282 m) plus the 10 mm l4_link centre; elbow to grasp centre. Total arm 0.4445 m.
+  end_effector_orientation:
+    value:
+    - 0.0
+    - 0.0
+    - 0.0
+    unit: rpy_deg
+    source: model_default
+  home_position:
+    value:
+    - 0.754
+    - -0.508
+    unit: rad
+    source: measured
+    note: The flights' freeze (hold) pose, /jepa/arm/info hold_q.
+  contact_radius:
+    value: 12
+    unit: mm
+    source: provisional
+gripper:
+  mass:
+    value: 0.001
+    unit: kg
+    source: measured
+    note: URDF l4_link; the gripper itself is lumped into the forearm (as in the URDF). A payload adds mass here.
+  center_of_mass:
+    value:
+    - 0.0
+    - 0.0
+    - 0.0
+    unit: m
+    source: provisional
+  inertia:
+    value:
+      xx: 1.0e-08
+      yy: 1.0e-08
+      zz: 1.0e-08
+      xy: 0
+      xz: 0
+      yz: 0
+    unit: kg*m^2
+    source: measured
+    convention: tensor
+  drag_coefficient:
+    value: 0.005
+    unit: N*s/m
+    source: provisional
+  contact_radius:
+    value: 20
+    unit: mm
+    source: provisional
+  minimum_opening:
+    value: 0
+    unit: mm
+    source: provisional
+  maximum_opening:
+    value: 105.9
+    unit: mm
+    source: provisional
+    note: CAD finger limit of the previous design; jaw geometry not in the URDF.
+  time_constant:
+    value: 100
+    unit: ms
+    source: provisional
+    note: XC330 not driven in the flights (gripper command constant -1).
+  damping_ratio:
+    value: 1.0
+    unit: '1'
+    source: provisional
+  close_target_threshold:
+    value: 0.05
+    unit: '1'
+    source: model_default
+  open_target_threshold:
+    value: -0.05
+    unit: '1'
+    source: model_default
+  capture_command_threshold:
+    value: 0.2
+    unit: '1'
+    source: model_default
+  release_command_threshold:
+    value: -0.25
+    unit: '1'
+    source: model_default
+  capture_opening:
+    value: 75
+    unit: mm
+    source: provisional
+  capture_distance:
+    value: 45
+    unit: mm
+    source: provisional
+  capture_relative_speed:
+    value: 0.35
+    unit: m/s
+    source: model_default
+  capture_orientation_tolerance:
+    value: 75
+    unit: deg
+    source: model_default
+  maximum_holding_force:
+    value: 12
+    unit: N
+    source: provisional
+  maximum_holding_torque:
+    value: 0.5
+    unit: N*m
+    source: provisional
+  slip_enabled: true
+sensor:
+  enabled: true
+  imu_position:
+    value:
+    - 0.0065
+    - 0.0
+    - 0.0543
+    unit: m
+    source: measured
+    note: FC position in the USD (survey calibration frame).
+  imu_orientation:
+    value:
+    - 0.0
+    - 0.0
+    - 0.0
+    unit: rpy_deg
+    source: model_default
+    note: The flights show the thrust axis ~0.9 deg roll / -0.6 deg pitch off the IMU (hover specific force). Fix
+      on the vehicle with the PX4 level-horizon calibration, or level-correct in deployment (scripts/real_flight_open_loop.py
+      --level hover); not modelled here.
+  gravity_channel: specific_force
+  quantize_joint_position: true
+  gravity_noise_std:
+    value: 0.1
+    unit: m/s^2
+    source: provisional
+    note: 'Filtered PX4 vehicle_acceleration above 5 Hz in hover: 0.33 / 0.31 / 0.17 m/s^2 (motion and vibration
+      together; raw sensor_combined is 6-35x noisier and must not be fed to the model).'
+  velocity_noise_std:
+    value: 0.01
+    unit: m/s
+    source: provisional
+  angular_velocity_noise_std:
+    value: 0.006
+    unit: rad/s
+    source: provisional
+    note: Filtered vehicle_angular_velocity above 5 Hz in hover is 0.019 / 0.018 / 0.007 rad/s, mostly motion.
+  joint_position_noise_std:
+    value: 0.001
+    unit: rad
+    source: provisional
+  joint_velocity_noise_std:
+    value: 0.01
+    unit: rad/s
+    source: provisional
+    note: XM430 velocity register resolution 0.229 rpm = 0.024 rad/s.
+  rotor_speed_noise_std:
+    value: 2.0
+    unit: rad/s
+    source: provisional
+  joint_torque_noise_std:
+    value: 0.005
+    unit: N*m
+    source: provisional
+  gripper_noise_std:
+    value: 0.2
+    unit: mm
+    source: provisional
+  payload_relative_noise_std:
+    value: 2
+    unit: mm
+    source: provisional
+  accelerometer_bias_std:
+    value: 0.0
+    unit: m/s^2
+    source: model_default
+  gyroscope_bias_std:
+    value: 0.0
+    unit: rad/s
+    source: model_default
+  velocity_bias_std:
+    value: 0.0
+    unit: m/s
+    source: model_default
+  joint_position_bias_std:
+    value: 0.0
+    unit: rad
+    source: model_default
+  joint_torque_bias_std:
+    value: 0.0
+    unit: N*m
+    source: model_default
+  observation_delay:
+    value: 0
+    unit: ms
+    source: model_default
+  position_noise_std:
+    value: 0.003
+    unit: m
+    source: provisional
+    note: Mocap-fed EKF; flights show 4-9 mm rms between PX4 odometry and mocap.
+  attitude_noise_std:
+    value: 0.002
+    unit: rad
+    source: provisional
+  gripper_velocity_noise_std:
+    value: 0.001
+    unit: m/s
+    source: provisional
+  payload_relative_velocity_noise_std:
+    value: 0.01
+    unit: m/s
+    source: provisional

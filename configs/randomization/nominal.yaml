@@ -1,0 +1,13 @@
+name: nominal
+mixture:
+  exact_nominal: 1.0
+  id: 0.0
+  boundary: 0.0
+rules: []
+couplings: []
+feasibility:
+  minimum_loaded_thrust_to_weight: 2.0
+  maximum_hover_throttle: 0.75
+  joint_gravity_torque_margin: 1.25
+  maximum_mass_matrix_condition: 1000000.0
+  maximum_attempts: 1

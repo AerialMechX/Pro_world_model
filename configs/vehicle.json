@@ -1,0 +1,461 @@
+{
+  "source": "configs/hardware/tarot_real.yaml (real Tarot, flight-identified)",
+  "hardware_config": "configs/hardware/tarot_real.yaml",
+  "model_name": "tarot_arm_ros2",
+  "airframe": "4026_gz_tarot_arm_ros2",
+  "rotor_velocity_slowdown": 10.0,
+  "propulsion": {
+    "thrust_constant": 1.806e-05,
+    "torque_constant": 3.34e-07,
+    "moment_constant": 0.01849390919158361,
+    "throttle_grid": [
+      0.0,
+      0.05,
+      0.1,
+      0.15000000000000002,
+      0.2,
+      0.25,
+      0.30000000000000004,
+      0.35000000000000003,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6000000000000001,
+      0.65,
+      0.7000000000000001,
+      0.75,
+      0.8,
+      0.8500000000000001,
+      0.9,
+      0.9500000000000001,
+      1.0
+    ],
+    "steady_speed": [
+      62.359777250548106,
+      142.7416897404546,
+      217.52131477052387,
+      287.59477024708235,
+      353.58951241973955,
+      415.9593396678986,
+      475.0413858715582,
+      531.0922292536004,
+      584.3117802532201,
+      634.8596336744324,
+      682.8665619865596,
+      728.4427523831539,
+      771.6837873652692,
+      812.6750163213846,
+      851.4947523100464,
+      888.2165949708135,
+      922.9110946483822,
+      955.6469158511034,
+      986.4916191872624,
+      1015.5121533916633,
+      1042.775128973355
+    ],
+    "speed_map_min": 123.47791206090028,
+    "speed_map_max": 1254.7087304974439,
+    "map_error_in_flown_range": 19.079679134030755,
+    "time_constant": 0.09990706138153381,
+    "hover_speed": 615.7304673372511,
+    "hover_throttle": 0.4325922388095278,
+    "total_mass": 2.85,
+    "rotor_positions": [
+      [
+        0.17336,
+        -0.16706,
+        0.02888
+      ],
+      [
+        -0.1736,
+        0.16679,
+        0.02888
+      ],
+      [
+        0.17301,
+        0.16714,
+        0.02888
+      ],
+      [
+        -0.17274,
+        -0.16779,
+        0.02888
+      ]
+    ],
+    "spin_directions": [
+      1.0,
+      1.0,
+      -1.0,
+      -1.0
+    ],
+    "rotor_drag_coefficient": 0.0001
+  },
+  "airframe_mass": 2.649,
+  "airframe_com": [
+    -0.011,
+    0.007,
+    0.031
+  ],
+  "airframe_inertia": [
+    0.08,
+    0.049,
+    0.062
+  ],
+  "arm": {
+    "joint_names": [
+      "joint_1",
+      "joint_2"
+    ],
+    "shoulder_position": [
+      0.0,
+      0.0,
+      -0.13269999999999998
+    ],
+    "elbow_position": [
+      0.1625,
+      0.0,
+      0.0
+    ],
+    "lower": [
+      0.148,
+      -1.965
+    ],
+    "upper": [
+      1.39,
+      2.065
+    ],
+    "link_mass": [
+      0.05,
+      0.15
+    ],
+    "link_com": [
+      [
+        0.1184,
+        0.0,
+        0.0
+      ],
+      [
+        0.0414,
+        0.0,
+        0.0
+      ]
+    ],
+    "link_inertia": [
+      [
+        9.84e-07,
+        0.0005329,
+        0.0005329
+      ],
+      [
+        5.21e-07,
+        0.0005594,
+        0.0005594
+      ]
+    ],
+    "reflected_rotor_inertia": 0.0027119255999999993,
+    "end_effector_position": [
+      0.28700000000000003,
+      0.0,
+      0.0
+    ],
+    "home_position": [
+      0.754,
+      -0.508
+    ]
+  },
+  "gripper": {
+    "mass": 0.001,
+    "com": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "inertia": [
+      1e-08,
+      1e-08,
+      1e-08
+    ],
+    "opening": 0.0852853744488334,
+    "command": -1.0
+  },
+  "servo": {
+    "kp": 16.0,
+    "kd": 0.0,
+    "ki": 0.0,
+    "stall_torque": 3.0,
+    "no_load_speed": 8.063421144213802,
+    "torque_constant": 1.3043478260869565,
+    "current_limit": 2.3,
+    "viscous_friction": 0.05,
+    "coulomb_friction": 0.08,
+    "friction_smoothing_velocity": 0.05,
+    "bus_rate": 100.0,
+    "command_latency": 0.002,
+    "stall_current": 2.3
+  },
+  "ros2_control": {
+    "hardware": "aerial_arm_gz/DynamixelServoSystem",
+    "update_rate": 125,
+    "arm_joints": [
+      "joint_1",
+      "joint_2"
+    ],
+    "gripper_joint": "gripper_left_joint",
+    "gripper_open": 0.8727,
+    "gripper_closed": 0.0,
+    "arm_command_topic": "/arm_controller/commands",
+    "gripper_command_topic": "/gripper_controller/commands",
+    "servos": {
+      "joint_1": {
+        "stall_torque": 3.0,
+        "no_load_speed": 8.063421144213802,
+        "stall_current": 2.3,
+        "current_limit": 2.3,
+        "kp": 16.0,
+        "kd": 0.0,
+        "ki": 0.0,
+        "viscous_friction": 0.05,
+        "coulomb_friction": 0.08,
+        "friction_smoothing_velocity": 0.05,
+        "bus_rate": 100.0,
+        "command_latency": 0.002,
+        "lower_limit": 0.148,
+        "upper_limit": 1.39,
+        "reflected_inertia": 0.0027119255999999993,
+        "profile_velocity": 0.0,
+        "profile_acceleration": 0.0,
+        "implicit_damping": 0.4220505163187164
+      },
+      "joint_2": {
+        "stall_torque": 3.0,
+        "no_load_speed": 8.063421144213802,
+        "stall_current": 2.3,
+        "current_limit": 2.3,
+        "kp": 16.0,
+        "kd": 0.0,
+        "ki": 0.0,
+        "viscous_friction": 0.05,
+        "coulomb_friction": 0.08,
+        "friction_smoothing_velocity": 0.05,
+        "bus_rate": 100.0,
+        "command_latency": 0.002,
+        "lower_limit": -1.965,
+        "upper_limit": 2.065,
+        "reflected_inertia": 0.0027119255999999993,
+        "profile_velocity": 0.0,
+        "profile_acceleration": 0.0,
+        "implicit_damping": 0.4220505163187164
+      },
+      "gripper_left_joint": {
+        "stall_torque": 0.93,
+        "no_load_speed": 8.482300164692441,
+        "stall_current": 1.8,
+        "current_limit": 0.5,
+        "kp": 7.44,
+        "kd": 0.0248,
+        "ki": 0.0,
+        "viscous_friction": 0.01,
+        "coulomb_friction": 0.02,
+        "friction_smoothing_velocity": 0.05,
+        "bus_rate": 20.0,
+        "command_latency": 0.004,
+        "profile_velocity": 0.0,
+        "profile_acceleration": 0.0,
+        "reflected_inertia": 0.0008314572250000001,
+        "lower_limit": 0.0,
+        "upper_limit": 0.8727,
+        "implicit_damping": 0.11964007190775013
+      }
+    },
+    "opening_grid_q": [
+      0.0,
+      0.8727
+    ],
+    "opening_grid": [
+      0.024,
+      0.0852853744488334
+    ]
+  },
+  "tarot_arm": {
+    "shoulder_position": [
+      0.0,
+      0.0,
+      -0.13269999999999998
+    ],
+    "elbow_position": [
+      0.1625,
+      0.0,
+      0.0
+    ],
+    "end_effector_position": [
+      0.28700000000000003,
+      0.0,
+      0.0
+    ],
+    "finger_positions": {
+      "gripper_left_joint": [
+        0.28700000000000003,
+        0.012,
+        0.0
+      ],
+      "gripper_right_joint": [
+        0.28700000000000003,
+        -0.012,
+        0.0
+      ]
+    },
+    "finger_axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "links": {
+      "link_1": {
+        "mass": 0.05,
+        "com": [
+          0.1184,
+          0.0,
+          0.0
+        ],
+        "inertia": [
+          [
+            9.84e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0005329,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0005329
+          ]
+        ],
+        "length": 0.1625
+      },
+      "link_2": {
+        "mass": 0.15,
+        "com": [
+          0.0414,
+          0.0,
+          0.0
+        ],
+        "inertia": [
+          [
+            5.21e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0005594,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0005594
+          ]
+        ],
+        "length": 0.28700000000000003
+      },
+      "left_finger": {
+        "mass": 0.0005,
+        "com": [
+          0.02,
+          0,
+          0
+        ],
+        "inertia": [
+          [
+            1e-08,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1e-08,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1e-08
+          ]
+        ]
+      },
+      "right_finger": {
+        "mass": 0.0005,
+        "com": [
+          0.02,
+          0,
+          0
+        ],
+        "inertia": [
+          [
+            1e-08,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1e-08,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1e-08
+          ]
+        ]
+      }
+    }
+  },
+  "stand": {
+    "bottom": -0.62,
+    "feet": [
+      [
+        0.12,
+        0.12,
+        -0.62
+      ],
+      [
+        -0.12,
+        0.12,
+        -0.62
+      ],
+      [
+        -0.12,
+        -0.12,
+        -0.62
+      ],
+      [
+        0.12,
+        -0.12,
+        -0.62
+      ]
+    ],
+    "arm_lowest_point": {
+      "z": -0.5822
+    }
+  },
+  "initial_joints": {
+    "joint_1": 0.754,
+    "joint_2": -0.508,
+    "gripper_left_joint": 0.0
+  },
+  "flight_arm": {
+    "folded": [
+      0.754,
+      -0.508
+    ],
+    "centre": [
+      0.8,
+      -0.3
+    ]
+  }
+}

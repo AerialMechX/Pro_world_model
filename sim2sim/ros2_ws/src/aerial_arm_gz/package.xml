@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>aerial_arm_gz</name>
+  <version>0.1.0</version>
+  <description>
+    gz_ros2_control hardware plugin that simulates the aerial manipulator's Dynamixel servos inside
+    Gazebo's physics step, with the servo law of the training simulator (aerial_man_jepa).
+  </description>
+  <maintainer email="shivansh2172@gmail.com">aerial_man_jepa</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>gz_ros2_control</depend>
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

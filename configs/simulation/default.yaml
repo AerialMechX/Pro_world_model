@@ -1,0 +1,135 @@
+schema_version: 1
+description: Default numerics, ground, still air, and one graspable box.
+simulation:
+  joint_stop_substeps: 16
+  joint_stop_margin:
+    value: 0.02
+    unit: rad
+    source: model_default
+  physics_dt:
+    value: 2
+    unit: ms
+  substeps: 2
+  integrator: rk4
+  gravity:
+    value: 9.81
+    unit: m/s^2
+  mass_matrix_regularization:
+    value: 0
+    unit: '1'
+    source: model_default
+    note: Physical mass matrix is positive definite; do not add artificial inertia.
+  condition_number_limit: 10000000000.0
+  condition_check_stride: 25
+  maximum_linear_speed:
+    value: 200
+    unit: m/s
+  maximum_angular_speed:
+    value: 500
+    unit: rad/s
+ground:
+  enabled: true
+  height:
+    value: 0.0
+    unit: m
+  vehicle_contact_enabled: true
+  gripper_contact_enabled: true
+  normal_stiffness:
+    value: 4000
+    unit: N/m
+  normal_damping:
+    value: 120
+    unit: N*s/m
+  friction_coefficient: 0.7
+  friction_smoothing_velocity:
+    value: 0.02
+    unit: m/s
+  ground_effect_enabled: true
+  ground_effect_cutoff_radii: 4.0
+  maximum_ground_effect_gain: 1.6
+  table_enabled: false
+  table_center:
+    value:
+    - 0
+    - 0
+    unit: m
+    source: model_default
+    note: Table scenarios centre their approach over this location.
+  table_size:
+    value:
+    - 1.2
+    - 1.2
+    unit: m
+    source: provisional
+    note: Finite horizontal tabletop. Vertical sides are not modelled.
+  table_height:
+    value: 0.6
+    unit: m
+    source: provisional
+    note: Top height above world origin. Used in table scenarios.
+disturbance:
+  air_density:
+    value: 1.225
+    unit: kg/m^3
+  wind_velocity_world:
+    value:
+    - 0.0
+    - 0.0
+    - 0.0
+    unit: m/s
+  constant_force_world:
+    value:
+    - 0.0
+    - 0.0
+    - 0.0
+    unit: N
+  constant_torque_body:
+    value:
+    - 0.0
+    - 0.0
+    - 0.0
+    unit: N*m
+  gust_time_constant:
+    value: 1.5
+    unit: s
+  gust_standard_deviation:
+    value: 0.0
+    unit: m/s
+payload:
+  enabled: true
+  mass:
+    value: 400
+    unit: g
+    source: measured
+    note: 'User: half-filled bottle, including water, 400 g. Entire carried system 3.051 kg.'
+  dimensions:
+    value:
+    - 70
+    - 70
+    - 240
+    unit: mm
+    source: provisional
+    note: Provisional bottle diameter, diameter, height. Replace with measurements.
+  linear_drag:
+    value: 0.06
+    unit: N*s/m
+  angular_drag:
+    value: 0.002
+    unit: N*m*s/rad
+  ground_height:
+    value: 0.0
+    unit: m
+  restitution: 0.08
+  ground_friction: 0.65
+  resting_speed_threshold:
+    value: 0.03
+    unit: m/s
+  shape: cylinder
+  grasp_position:
+    value:
+    - 0
+    - 0
+    - 0
+    unit: mm
+    source: provisional
+    note: Provisional grasp at bottle centre of mass; set measured grip offset here.

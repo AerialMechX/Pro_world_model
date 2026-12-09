@@ -1,0 +1,11 @@
+<library path="aerial_arm_gz">
+  <class
+    name="aerial_arm_gz/DynamixelServoSystem"
+    type="aerial_arm_gz::DynamixelServoSystem"
+    base_class_type="gz_ros2_control::GazeboSimSystemInterface">
+    <description>
+      Dynamixel servos (bus latch, position loop on PWM, back-EMF, current limit, friction) applied as
+      joint torques in every Gazebo physics step; geared passive joints follow their driver.
+    </description>
+  </class>
+</library>
