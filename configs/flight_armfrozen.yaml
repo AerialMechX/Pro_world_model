@@ -1,3 +1,5 @@
+# Whole-body MPC as flown on the Tarot (v2): one QP stage per held command, commands planned to act 80 ms
+# after the measurement, softer height loop. The arm is parked: joint goals stay where the arm holds.
 envelope: configs/hardware/envelope.yaml
 vehicle: configs/vehicle.json
 dt: 0.01
@@ -40,8 +42,8 @@ residual_gain: 1.0
 constraint_grace_steps: 10
 recovery: true
 uncertainty_weight: 50.0
-solver: acados
-solve_delay_steps: 3
+solver: acados_block
+solve_delay_steps: 8
 acados_iterations: 1
 disturbance_tau_s: 2.0
 command_weight: 60.0
@@ -49,3 +51,7 @@ terminal_weight: 1.0
 compile_rollout: false
 disturbance_arm_acceleration: measured
 learned_backend: numba
+acados_limit_stride: 4
+vertical_weight_scale: 0.3
+thrust_slew_scale: 10.0
+freeze_arm: true

@@ -20,7 +20,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="new directory; refuses to overwrite a prior suite")
     parser.add_argument("--run", type=Path, default=ROOT/"runs/jepa")
-    parser.add_argument("--config", type=Path, default=ROOT/"configs/gazebo.yaml")
+    parser.add_argument("--config", type=Path, default=ROOT/"configs/flight.yaml")
     parser.add_argument("--checkpoint", type=Path, default=ROOT/"runs/prober/wholebody_best.pt",
                         help="whole-body prober checkpoint (wholebody_best.pt)")
     parser.add_argument("--device", default="cpu")

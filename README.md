@@ -1,6 +1,6 @@
 # Pro World Model
 
-Tarot aerial-manipulator physics, dataset generation, JEPA world-model training, whole-body prober training, and PX4/Gazebo sim-to-sim testing.
+Tarot aerial-manipulator physics, dataset generation, JEPA world-model training, whole-body prober training, closed-loop simulator and PX4/Gazebo testing, and the onboard flight package.
 
 Run commands from this repository's root.
 
@@ -74,7 +74,9 @@ python -m pip install -e "$ACADOS_SOURCE_DIR/interfaces/acados_template"
 ./run.sh gazebo
 ```
 
-Setup installs the Tarot model and airframe into PX4, enables rate-setpoint publication, rebuilds SITL, and builds the arm servo plugin. The benchmark measures controller solve time against the 40 ms planning period.
+Setup installs the Tarot model and airframe into PX4, enables rate-setpoint publication, rebuilds SITL, and builds the arm servo plugin. The benchmark measures the flight controller's solve time against the 40 ms planning period.
+
+Gazebo flies the same controller as the vehicle (`configs/flight.yaml`). The MPC server holds each answer to at least 14 ms, the Orin's answer time the controller is tuned for; set `MPC_MIN_ANSWER_MS` to change it.
 
 The default headless suite compares PX4 with learned whole-body MPC on circle, figure-eight, and helix trajectories. Recordings, process logs, and `summary.json` go to `runs/gazebo_<timestamp>/`. Check `controller_success` and controller fractions for fallback use.
 
@@ -84,6 +86,26 @@ For a shorter suite or repeated reference seeds:
 ./run.sh gazebo --trajectories circle --seeds 0 --combined 12
 ./run.sh gazebo --trajectories circle figure8 helix --seeds 0 1 2
 ```
+
+## 6. Test in the training simulator
+
+```bash
+./run.sh simulate                                            # nominal plant, arm moving, 12 s
+./run.sh simulate --scenario hover_free_flight               # arm parked
+./run.sh simulate --domain id --domain-seed 100              # a randomized plant (also: boundary)
+./run.sh simulate --actuation-delay 3                        # 30 ms more delay than the planner models
+./run.sh simulate --push 6 0.25 8 0 0                        # 8 N push at 6 s for 0.25 s
+```
+
+The planner flies the collection's plant through its rate loop, with 3 ticks between a request and its command (`--latency-steps`, the Orin's answer time). Results go to `runs/simulate/` (JSON summary and per-tick rows); the command exits with 1 if the run is lost (planner refusal or more than 2 m from the reference). Check new controller settings here with 0–3 ticks of `--actuation-delay` and on randomized plants before Gazebo.
+
+## 7. Fly the vehicle
+
+```bash
+./run.sh package --recording runs/gazebo_<time>/<flight>_processes/mpc_diagnostics.npz
+```
+
+Builds `dist/onboard_<date>/` and its zip from `runs/jepa` and `runs/prober` (or `--run`, `--checkpoint`): the server code, both flight configs, the model, the block solver's generated C sources, the flight client and arm node. The recording is the server's request log of a Gazebo flight with the same model and `configs/flight_armfrozen.yaml`; the package's `dry_run.py` replays it on the Orin. Copy the zip to the Orin and follow `onboard/README.md` (included in the package).
 
 ## Resume or change settings
 
@@ -106,7 +128,7 @@ The whole-body prober has no resume option. To retrain it, use a new output dire
 | Data generation | `configs/datagen.yaml` |
 | JEPA and dataset selection | `configs/jepa.yaml` |
 | Collection/prober dynamics | `configs/mpc.yaml` |
-| Gazebo controller | `configs/gazebo.yaml` |
+| Flight controller (simulator, Gazebo, vehicle) | `configs/flight.yaml`, `configs/flight_armfrozen.yaml` (arm parked) |
 
 ## Optional latent-state prober
 

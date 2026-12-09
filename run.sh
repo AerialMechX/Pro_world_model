@@ -12,9 +12,11 @@ case "$stage" in
   jepa) exec "$PYTHON" -m JEPA.train pretrain --config configs/jepa.yaml "$@" ;;
   prober) exec "$PYTHON" mpc.py train-prober "$@" ;;
   evaluate) exec "$PYTHON" mpc.py evaluate-prober "$@" ;;
-  benchmark) exec "$PYTHON" mpc.py benchmark --config configs/gazebo.yaml "$@" ;;
+  benchmark) exec "$PYTHON" mpc.py benchmark --config configs/flight.yaml "$@" ;;
+  simulate) exec "$PYTHON" mpc.py simulate --config configs/flight.yaml "$@" ;;
   setup-gazebo) exec bash sim2sim/setup_gazebo.sh "$@" ;;
   gazebo) exec "$PYTHON" sim2sim/run_mpc_suite.py --output "runs/gazebo_$(date +%Y%m%d_%H%M%S)" "$@" ;;
+  package) PYTHON="$PYTHON" exec bash onboard/package.sh "$@" ;;
   help|--help|-h)
     cat <<'HELP'
 Usage: ./run.sh STAGE [options]
@@ -25,9 +27,11 @@ Usage: ./run.sh STAGE [options]
   jepa          Pretrain the latent world model (40,000 steps).
   prober        Train the frozen-world whole-body prober (6,000 steps).
   evaluate      Evaluate the prober on validation and test episodes.
-  benchmark     Measure the controller's inference time.
+  benchmark     Measure the flight controller's solve time.
+  simulate      Fly the controller on the training simulator (closed loop, delays, pushes).
   setup-gazebo  Generate/install the Tarot model and build PX4 + servo plugin.
   gazebo        Run PX4 and learned MPC trials; write recordings + summary.json.
+  package       Build the Orin flight package in dist/ (see onboard/README.md).
 
 Run stages in the order above. Append --help to inspect a Python stage's options.
 The split file references whole episodes; data is not duplicated into three folders.
@@ -39,7 +43,9 @@ Examples:
   ./run.sh data --resume
   ./run.sh jepa --resume
   ./run.sh prober --device cuda
+  ./run.sh simulate --domain id --domain-seed 100 --actuation-delay 3
   ./run.sh gazebo --trajectories circle --seeds 0 --combined 12
+  ./run.sh package --recording runs/gazebo_<time>/<flight>_processes/mpc_diagnostics.npz
 
 Gazebo prerequisites: Linux, ROS 2 Humble, Gazebo Harmonic, PX4 SITL,
 MicroXRCEAgent, matching px4_msgs, ros_gz_bridge, gz_ros2_control, and acados.

@@ -79,8 +79,6 @@ class MPCConfig:
 
     acados_limit_stride: int = 1
 
-    acados_block_init: str = "guess"
-
     freeze_arm: bool = False
 
     vertical_weight_scale: float = 1.0
@@ -108,9 +106,6 @@ class MPCConfig:
     solve_delay_steps: int = 0
 
     acados_iterations: int = 1
-
-    fddp_iterations: int = 1
-    fddp_regularization: float = 1e-6
 
     disturbance_tau_s: float = 0.0
     disturbance_limit: float = 3.0      # |estimate| bound per axis, m/s^2
@@ -172,8 +167,8 @@ class MPCConfig:
         if isinstance(self.constraint_grace_steps, bool) or int(self.constraint_grace_steps) != self.constraint_grace_steps \
                 or not 0 <= self.constraint_grace_steps < self.horizon:
             raise ValueError("constraint_grace_steps must be an integer in [0, horizon)")
-        if self.solver not in ("sampling", "acados", "fddp", "acados_block"):
-            raise ValueError("solver must be sampling, acados, fddp or acados_block")
+        if self.solver not in ("sampling", "acados", "acados_block"):
+            raise ValueError("solver must be sampling, acados or acados_block")
         if self.learned_backend not in ("torch", "numba"):
             raise ValueError("learned_backend must be torch or numba")
         if self.learned_backend == "numba" and self.learned_device not in (None, "cpu"):
@@ -190,17 +185,9 @@ class MPCConfig:
             raise ValueError("vertical_weight_scale / thrust_slew_scale need solver acados or acados_block")
         if self.freeze_arm and self.solver not in ("acados", "acados_block"):
             raise ValueError("freeze_arm needs solver acados or acados_block")
-        if self.acados_block_init not in ("guess", "simulate"):
-            raise ValueError("acados_block_init must be guess or simulate")
-        if isinstance(self.fddp_iterations, bool) or int(self.fddp_iterations) != self.fddp_iterations \
-                or self.fddp_iterations < 1 or not (math.isfinite(self.fddp_regularization) and self.fddp_regularization > 0):
-            raise ValueError("fddp_iterations must be a positive integer and fddp_regularization positive")
         if isinstance(self.solve_delay_steps, bool) or int(self.solve_delay_steps) != self.solve_delay_steps \
                 or not 0 <= self.solve_delay_steps < self.horizon:
             raise ValueError("solve_delay_steps must be an integer in [0, horizon)")
-        if isinstance(self.acados_iterations, bool) or int(self.acados_iterations) != self.acados_iterations \
-                or self.acados_iterations < 1:
-            raise ValueError("acados_iterations must be a positive integer")
 
 ENVELOPE_FIELDS = ("rate_limit", "thrust_limits", "joint_lower", "joint_upper", "joint_velocity_limit",
                    "max_tilt_deg", "max_horizontal_speed", "max_up_speed", "max_down_speed",
@@ -851,8 +838,6 @@ def load_head(path: Path, world: WorldContext, config: MPCConfig):
     return head, checkpoint
 
 def make_planner(model, checkpoint, world, config, sheet, device):
-    if config.solver not in ("sampling", "acados"):
-        raise ValueError("Supported solvers: sampling, acados")
     if model == "nominal":
         if config.solver != "sampling":
             raise ValueError("The nominal model requires solver: sampling")
@@ -863,6 +848,9 @@ def make_planner(model, checkpoint, world, config, sheet, device):
     if config.solver == "acados":
         from mpc_acados import AcadosWholeBodyMPC
         return AcadosWholeBodyMPC(config, sheet, world, prober, device), checkpoint
+    if config.solver == "acados_block":
+        from mpc_acados_block import AcadosBlockMPC
+        return AcadosBlockMPC(config, sheet, world, prober, device), checkpoint
     return MPC(config, sheet, world, device=device,
                dynamics=WholeBodyDynamics(config, world, prober)), checkpoint
 
@@ -1282,6 +1270,120 @@ def evaluate_wholebody_command(args, config, device, prober=None, world=None):
     return 0
 
 
+def simulate(args, config, device):
+    """Closed loop on the training simulator: the planner flies the collection's plant through its rate loop.
+
+    ``--latency-steps``: ticks from a plan request until its command acts (the onboard answer time).
+    ``--actuation-delay``: further ticks between the command history and the plant (transport, actuators),
+    which the planner does not see. A run fails if the planner gives no command or the vehicle leaves 2 m.
+    """
+    from collections import deque
+    from dataclasses import replace
+    from datagen.config import GenerationConfig, Rates
+    from datagen.exploration import ExplorationConfig
+    from datagen.flight_stack import RateThrustCommand
+    from datagen.randomization import DomainRandomizer
+    from datagen.runner import _Episode
+    from datagen.scenarios import make_scenario
+    from phy_simulator.compiled import CompiledAerialManipulatorSimulator
+    from phy_simulator.config import load_system
+
+    sheet, hardware = load_vehicle(config)
+    nominal = load_system(hardware)
+    generation = GenerationConfig.from_mapping(yaml.safe_load(args.datagen_config.read_text()))
+    stack = replace(generation.flight_stack, gain_scale_range=(1., 1.), yaw_gain_scale_range=(1., 1.))
+    params, domain = nominal, {"group": "nominal"}
+    if args.domain != "nominal":
+        sample = DomainRandomizer(mode=generation.randomization_profile).sample(nominal, args.domain_seed,
+                                                                               group=args.domain)
+        params, domain = sample.parameters, {"group": args.domain, "seed": args.domain_seed}
+    rates = Rates()
+    episode = _Episode(params, simulator_seed=config.seed, controller_seed=config.seed, rates=rates,
+                       exploration=ExplorationConfig(enabled=False), simulator_class=CompiledAerialManipulatorSimulator,
+                       action_interface="body_rate_thrust", flight_stack=stack, nominal_parameters=nominal)
+    scenario = make_scenario(args.scenario, seed=config.seed, duration_s=max(10., args.duration), model_parameters=params)
+    episode.reset(scenario, config.seed)
+    world = WorldContext(args.run, config, device)
+    planner, _ = make_planner(args.model, args.checkpoint or args.output / "wholebody_best.pt", world, config, sheet,
+                              device)
+    columns = [episode.observation_names.index(n) for n in world.names]
+    observations, actions = deque(maxlen=world.history), deque(maxlen=world.history)
+    previous = np.r_[np.zeros(3), config.mass * 9.81, episode.simulator.state.servo_goal, -1.]
+    plant_mass = float(params.dry_mass)
+
+    def true_state():
+        s = episode.simulator.state
+        return np.r_[s.position_world, s.linear_velocity_world, s.quaternion_wxyz, s.angular_velocity_body,
+                     s.joint_position, s.joint_velocity, np.sum(episode.simulator.last_info.rotor_thrusts)]
+
+    def preview(t):
+        samples = [scenario.reference.sample(t + (k + 1) * config.dt) for k in range(config.horizon)]
+        return np.stack([np.r_[s.position, s.velocity, s.acceleration, s.yaw, s.yaw_rate, s.joint_position]
+                         for s in samples])
+
+    def current():
+        feedback = episode.sensors.estimated_state(episode.simulator.state.time, episode.imu_rotation)
+        inputs = np.r_[feedback.position_world, feedback.linear_velocity_world, feedback.quaternion_wxyz]
+        return state_from_inputs(np.array(observations), np.array(actions), inputs, world.names, config)
+
+    def step(command):
+        episode.rate_controller.submit(command, episode.simulator.state.time)
+        for _ in range(rates.physics_per_control):
+            if args.push is not None and args.push[0] <= episode.simulator.state.time < args.push[0] + args.push[1]:
+                episode.simulator.state.linear_velocity_world = (episode.simulator.state.linear_velocity_world
+                                                                 + np.asarray(args.push[2:5]) / plant_mass * rates.physics_dt)
+            episode.step(RateThrustCommand(command))
+
+    records, failures, solve_ms = [], [], []
+    last, pending, actuation = previous[:6].copy(), deque(), deque()
+    for k in range(int(round(args.duration / config.dt))):
+        t = episode.simulator.state.time
+        observations.append(episode.observe()[columns])
+        actions.append(previous.copy())
+        sample = scenario.reference.sample(t)
+        if t < .6:                                  # the collection teacher flies the start
+            command = episode.action(sample).as_vector()
+        else:
+            if k % config.replan_steps == 0:
+                chosen, info = planner.plan(current(), np.array(observations), np.array(actions), preview(t), now=t)
+                if hasattr(planner, "prepare_next"):
+                    planner.prepare_next()
+                solve_ms.append(info.get("solve_ms", 0.))
+                if chosen is None:
+                    failures.append({"time": t, "reason": info["reason"]})
+                    chosen = episode.action(sample).as_vector()[:6]
+                pending.append((k + args.latency_steps, chosen))
+            while pending and k >= pending[0][0]:
+                last = pending.popleft()[1]
+            command = np.r_[last, -1.]
+        plant_command = command
+        if args.actuation_delay > 0 and t >= .6:
+            actuation.append(command)
+            plant_command = actuation.popleft() if len(actuation) > args.actuation_delay else actuation[0]
+        step(plant_command)
+        previous = command
+        records.append(np.r_[t + config.dt, true_state(), sample.position, sample.joint_position, command])
+        if np.linalg.norm(episode.simulator.state.position_world - sample.position) > 2.:
+            failures.append({"time": t, "reason": "tracking_envelope"})
+            break
+    rows = np.asarray(records)
+    flying = rows[:, 0] > 2.
+    error = np.linalg.norm(rows[flying, 1:4] - rows[flying, 19:22], axis=1)
+    result = {"scenario": args.scenario, "plant": domain, "seed": config.seed, "latency_steps": args.latency_steps,
+              "actuation_delay": args.actuation_delay, "push": args.push, "seconds": len(rows) * config.dt,
+              "failed": bool(failures), "failures": failures,
+              "position_rmse_cm": 100 * float(np.sqrt(np.mean(error ** 2))) if len(error) else None,
+              "position_max_cm": 100 * float(error.max()) if len(error) else None,
+              "solve_ms_p50_p95_max": np.percentile(solve_ms, [50, 95, 100]).tolist() if solve_ms else []}
+    name = f"{args.scenario}_{domain['group']}{args.domain_seed if args.domain != 'nominal' else ''}_s{config.seed}" \
+           f"_L{args.latency_steps}_A{args.actuation_delay}{'_push' if args.push else ''}"
+    args.sim_dir.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(args.sim_dir / f"{name}.npz", rows=rows)
+    (args.sim_dir / f"{name}.json").write_text(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2), flush=True)
+    return int(result["failed"])
+
+
 def benchmark_inputs(world, config):
     observations = np.tile(np.array(world.meta["normalizer"]["observation_mean"]), (world.history, 1)).astype(np.float32)
     past = np.tile([0., 0., 0., config.mass * 9.81, .66, -.12, -1.], (world.history, 1)).astype(np.float32)
@@ -1294,7 +1396,7 @@ def benchmark_inputs(world, config):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Whole-body prober training and JEPA-based MPC")
-    parser.add_argument("command", choices=("train-prober", "evaluate-prober", "serve", "benchmark"))
+    parser.add_argument("command", choices=("train-prober", "evaluate-prober", "serve", "benchmark", "simulate"))
     parser.add_argument("--config", type=Path, default=ROOT / "configs/mpc.yaml")
     parser.add_argument("--run", type=Path, default=ROOT / "runs/jepa")
     parser.add_argument("--output", type=Path, default=ROOT / "runs/prober")
@@ -1317,6 +1419,23 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=5765)
     parser.add_argument("--log", type=Path)
     parser.add_argument("--min-answer-ms", type=float, default=0.0)
+    simulation = parser.add_argument_group("simulate")
+    simulation.add_argument("--scenario", default="simultaneous_vehicle_arm_motion",
+                            help="reference, e.g. hover_free_flight (arm parked) or simultaneous_vehicle_arm_motion")
+    simulation.add_argument("--domain", choices=("nominal", "id", "boundary"), default="nominal",
+                            help="nominal plant or a randomized one from the collection profile")
+    simulation.add_argument("--domain-seed", type=int, default=0)
+    simulation.add_argument("--seed", type=int, help="scenario and simulator seed (default: the config's)")
+    simulation.add_argument("--duration", type=float, default=12.0)
+    simulation.add_argument("--latency-steps", type=int, default=3,
+                            help="ticks from a plan request until its command acts (3: ~15 ms onboard answers)")
+    simulation.add_argument("--actuation-delay", type=int, default=0,
+                            help="extra ticks between the command history and the plant, unseen by the planner")
+    simulation.add_argument("--push", type=float, nargs=5, metavar=("TIME", "DURATION", "FX", "FY", "FZ"),
+                            help="world-frame force (N) on the vehicle from TIME for DURATION s")
+    simulation.add_argument("--datagen-config", type=Path, default=ROOT / "configs/datagen.yaml",
+                            help="plant flight stack and randomization profile")
+    simulation.add_argument("--sim-dir", type=Path, default=ROOT / "runs/simulate")
     parser.set_defaults(no_latent=False, secondary_episodes=0, compare_physical=None,
                         compare_run=None, report_tag=None, holdout_index=None)
     args = parser.parse_args(argv)
@@ -1324,9 +1443,11 @@ def main(argv=None):
         if getattr(args, name) < 1:
             parser.error(f"{name.replace('_', '-')} must be positive")
     config = read_config(args.config)
+    if args.seed is not None:
+        config.seed = args.seed
     device = args.device
     if device == "auto":
-        device = "cpu" if args.command in ("serve", "benchmark") else ("cuda" if torch.cuda.is_available() else "cpu")
+        device = "cpu" if args.command in ("serve", "benchmark", "simulate") else ("cuda" if torch.cuda.is_available() else "cpu")
     torch.set_num_threads(args.threads or (8 if args.command.endswith("prober") else 1))
     torch.manual_seed(config.seed)
     if args.command == "train-prober":
@@ -1336,6 +1457,8 @@ def main(argv=None):
     if args.command == "serve":
         from sim2sim.mpc_jepa_server import serve
         return serve(args, config, device)
+    if args.command == "simulate":
+        return simulate(args, config, device)
     sheet, _ = load_vehicle(config)
     world = WorldContext(args.run, config, device)
     checkpoint = args.checkpoint or args.output / "wholebody_best.pt"

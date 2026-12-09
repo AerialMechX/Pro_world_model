@@ -33,7 +33,6 @@ data:
   - attitude_x
   - attitude_y
   - attitude_z
-  - imu_sample_age_s
   - odometry_sample_age_s
   - joints_sample_age_s
   train_stride: 5

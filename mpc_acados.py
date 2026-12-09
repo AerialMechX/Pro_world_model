@@ -51,7 +51,7 @@ def _quaternion(ca):
     return qmul, rotate, qstep
 
 def symbolic_model(dt: float, rate_delay: int, joint_delay: int):
-    """CasADi step x -> x_next of the prober (mpc_jepa.WholeBodyProber.forward) with coefficients as parameters,
+    """CasADi step x -> x_next of the prober (mpc.WholeBodyProber.forward) with coefficients as parameters,
     the cost residuals and the constraint expressions."""
     import casadi as ca
     _, rotate, qstep = _quaternion(ca)
@@ -152,7 +152,7 @@ def build_solver(horizon: int, dt: float, rate_delay: int, joint_delay: int, dir
     return solver
 
 class AcadosWholeBodyMPC:
-    """``plan``/``reset`` of mpc_jepa.MPC, solved by acados on the whole-body prober."""
+    """``plan``/``reset`` of mpc.MPC, solved by acados on the whole-body prober."""
 
     def __init__(self, config, sheet: dict, world, prober, device="cpu"):
         from mpc import MPC, WholeBodyDynamics

@@ -11,7 +11,7 @@ export HEADLESS=${HEADLESS:-1}
 WORLD=${WORLD:-default}
 JEPA_PYTHON=${JEPA_PYTHON:-$(command -v "${PYTHON:-python3}")}
 JEPA_RUN=${JEPA_RUN:-$REPO/runs/jepa}
-MPC_CONFIG=${MPC_CONFIG:-$REPO/configs/gazebo.yaml}
+MPC_CONFIG=${MPC_CONFIG:-$REPO/configs/flight.yaml}
 MPC_CHECKPOINT=${MPC_CHECKPOINT:-$REPO/runs/prober/wholebody_best.pt}
 MPC_DEVICE=${MPC_DEVICE:-cpu}
 MPC_MODEL=${MPC_MODEL:-}
@@ -86,7 +86,8 @@ RECORDER=${GROUPS_STARTED[-1]}
 if [ -n "$MPC_MODEL" ]; then
   start policy_server env -u PYTHONPATH PYTHONNOUSERSITE=1 "$JEPA_PYTHON" "$REPO/mpc.py" serve \
     --run "$JEPA_RUN" --model "$MPC_MODEL" --config "$MPC_CONFIG" --checkpoint "$MPC_CHECKPOINT" \
-    --device "$MPC_DEVICE" --threads "${MPC_THREADS:-1}" --log "$WORK/mpc_diagnostics.jsonl"
+    --device "$MPC_DEVICE" --threads "${MPC_THREADS:-1}" --log "$WORK/mpc_diagnostics.jsonl" \
+    --min-answer-ms "${MPC_MIN_ANSWER_MS:-14}"
   wait_for 180 "the MPC server" grep -q listening "$WORK/policy_server.log"
 fi
 wait_for 60 "PX4 topics" bash -c 'ros2 topic list --no-daemon | grep -q /fmu/out/vehicle_status'
