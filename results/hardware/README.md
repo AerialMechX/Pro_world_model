@@ -1,23 +1,23 @@
 # Hardware results
 
-Tarot aerial manipulator · Through 25 December 2026 · [Simulation and Gazebo](../simulation/)
+Tarot aerial manipulator · [Simulation and Gazebo](../simulation/)
 
 ## Onboard hover
 
-Only the interval under MPC control is scored. Both flights ended with pilot takeover. The direct motor-action model has no recorded hardware flight.
+Both tests are scored from MPC engagement until pilot takeover. The direct motor-action model has no recorded hardware flight.
 
-| Date | Controller | Time under MPC | Position RMSE | Height RMSE | Peak position error |
-|---|---|---:|---:|---:|---:|
-| 24 Nov | Body rates and thrust, v1 | 4.23 s | 4.49 cm | 3.37 cm | 13.07 cm |
-| 15 Dec | Acceleration MPC | 5.33 s | 7.70 cm | 3.55 cm | 12.00 cm |
+| Controller | Time under MPC | Position RMSE | Height RMSE | Peak position error |
+|---|---:|---:|---:|---:|
+| Body rates + collective thrust (v1) | 4.23 s | 4.49 cm | 3.37 cm | 13.07 cm |
+| Acceleration MPC | 5.33 s | 7.70 cm | 3.55 cm | 12.00 cm |
 
 ![Measured position and height error until pilot takeover](hover.png)
 
-The November flight developed a 1.5 Hz height oscillation. Its errors use the onboard state and reference. The December errors use PX4 odometry and the last commanded hover position. The two trials had different starting conditions.
+The v1 controller developed a 1.5 Hz height oscillation. Its errors use the onboard state and reference. Acceleration MPC errors use PX4 odometry and the last commanded hover position. The tests started from different positions.
 
 ## Prediction on recorded flights
 
-On 11–12 November, PX4 flew ten hover, line and figure-eight trajectories with the arm held or swinging. The models replayed the recorded commands. Position RMSE at 400 ms uses 7,371 windows and motion-capture displacement.
+PX4 flew ten hover, line and figure-eight trajectories with the arm held or swinging. The models replayed the recorded commands. Position RMSE at 400 ms uses 7,371 windows and motion-capture displacement.
 
 | Predictor | Position RMSE |
 |---|---:|
@@ -36,18 +36,19 @@ On 11–12 November, PX4 flew ten hover, line and figure-eight trajectories with
 
 The load-aware controller used stock PX4. In shadow mode, PX4 flew the vehicle. Errors below cover the last 18 s of each 20 s test. EE means end effector.
 
-| Date | Payload | Test | Body RMSE | EE RMSE | Peak EE error |
-|---|---:|---|---:|---:|---:|
-| 24 Dec | Empty | PX4 hover, shadow | 3.0 cm | 3.0 cm | 4.6 cm |
-| 24 Dec | Empty | Load-aware hover | 2.8 cm | 4.0 cm | 6.3 cm |
-| 24 Dec | Empty | Load-aware arm motion | 2.8 cm | 3.0 cm | 5.1 cm |
-| 25 Dec | ~125 g | PX4 hover, shadow | 2.9 cm | 2.9 cm | 5.9 cm |
-| 25 Dec | ~125 g | Load-aware hover | 3.3 cm | 6.3 cm | 10.9 cm |
-| 25 Dec | ~125 g | Load-aware arm motion | 3.8 cm | 6.9 cm | 12.0 cm |
+| Payload | Test | Body RMSE | EE RMSE | Peak EE error |
+|---|---|---:|---:|---:|
+| Empty | PX4 hover, shadow | 3.0 cm | 3.0 cm | 4.6 cm |
+| Empty | Load-aware hover | 2.8 cm | 4.0 cm | 6.3 cm |
+| Empty | Load-aware arm motion | 2.8 cm | 3.0 cm | 5.1 cm |
+| ~125 g | PX4 hover, shadow | 2.9 cm | 2.9 cm | 5.9 cm |
+| ~125 g | Load-aware hover | 3.3 cm | 6.3 cm | 10.9 cm |
+| ~125 g | Load-aware arm motion | 3.8 cm | 6.9 cm | 12.0 cm |
 
-On 25 December the estimated load cycled between 20 and 180 g during hover. Shoulder RMSE reached 3.8° in hover and 4.2° during arm motion. There was no weighted PX4 arm-motion baseline.
+With the 125 g payload, the load estimate cycled between 20 and 180 g during hover. Shoulder RMSE reached 3.8° in hover and 4.2° during arm motion. There was no weighted PX4 arm-motion baseline.
 
 ### Calibration and interrupted tests
 
-- **19 Dec** · A taped 225 g load increased the current-based estimate by 119 g. Shoulder sag increased from 1.67° to 3.88°.
-- **24 Dec** · With 225 g in the jaw, the shoulder lost holding torque during shadow hover. A separate attempt reached only 0.16 m. Both are excluded from the completed tests above.
+- **Taped load** · Adding 225 g increased the current-based estimate by 119 g. Shoulder sag increased from 1.67° to 3.88°.
+- **Gripped load** · With 225 g in the jaw, the shoulder lost holding torque during shadow hover.
+- **Aborted takeoff** · A separate attempt reached only 0.16 m.

@@ -1,6 +1,6 @@
 # Simulation results
 
-Through 25 December 2026 · [Hardware flights](../hardware/)
+[Hardware flights](../hardware/)
 
 Position errors are 3D RMSE in centimetres. EE means end effector. Compare controllers within the same test.
 
@@ -76,4 +76,4 @@ In Gazebo with the hardware servo settings, the revised handback reduced peak po
 
 **Archived measurements** · [Prober errors by horizon](probers.csv) · [Simulator runs by configuration](simulator.csv) · [Gazebo flights and phases](gazebo.csv)
 
-Simulator averages use completed runs. One tick is 10 ms. Blank cells mean the metric was unavailable. The Tarot comparison above uses the full held-out evaluation from 15 December.
+Simulator averages use completed runs. One tick is 10 ms. Blank cells mean the metric was unavailable. The Tarot comparison uses the full held-out test set.
