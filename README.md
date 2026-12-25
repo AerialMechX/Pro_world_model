@@ -2,9 +2,13 @@
 
 Tarot aerial-manipulator physics, dataset generation, JEPA world-model training, whole-body prober training, closed-loop simulator and PX4/Gazebo testing, and the onboard flight package.
 
-Run commands from this repository's root.
+## Results
+
+[Simulation and Gazebo](results/simulation/) · [Hardware flights](results/hardware/)
 
 ## Setup
+
+Run commands from this repository's root.
 
 Use Python 3.12 or newer. Create an environment, or activate your existing `aerial_jepa` environment.
 
