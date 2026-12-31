@@ -1,0 +1,8 @@
+{
+ "A_median": [
+  7.19,
+  6.98,
+  -2.57
+ ],
+ "about": "median body-rate correction A (roll, pitch, yaw, 1/s) along 66 simulated flights; planner tau = 1 / (response_G - A_median)"
+}

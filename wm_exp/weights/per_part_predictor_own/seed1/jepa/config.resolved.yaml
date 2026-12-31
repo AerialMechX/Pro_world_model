@@ -1,0 +1,289 @@
+name: per_part_predictor_own_seed1
+seed: 1
+run_dir: null
+device: cuda
+gpu_memory_fraction: null
+num_threads: 4
+deterministic: true
+data:
+  runs:
+  - data/tarot_20k/shard_0
+  - data/tarot_20k/shard_1
+  - data/tarot_20k/shard_2
+  - data/tarot_20k/shard_3
+  observation_include:
+  - accelerometer_x
+  - accelerometer_y
+  - accelerometer_z
+  - linear_velocity_body_x
+  - linear_velocity_body_y
+  - linear_velocity_body_z
+  - gyroscope_x
+  - gyroscope_y
+  - gyroscope_z
+  - sin_joint_1
+  - cos_joint_1
+  - sin_joint_2
+  - cos_joint_2
+  - joint_1_velocity
+  - joint_2_velocity
+  - joint_1_present_current
+  - joint_2_present_current
+  - position_world_z
+  - attitude_w
+  - attitude_x
+  - attitude_y
+  - attitude_z
+  - odometry_sample_age_s
+  - joints_sample_age_s
+  observation_exclude:
+  - position_world_x
+  - position_world_y
+  actions: actions_requested
+  action_interface: body_rate_thrust
+  history: 40
+  horizon: 80
+  train_stride: 5
+  eval_stride: 10
+  split:
+    fractions:
+    - 0.8
+    - 0.1
+    - 0.1
+    seed: 0
+  exclude_status:
+  - numerical_error
+  - oscillation
+  branches: train
+  branch_repeat: 10
+  include_failed_tasks: true
+  quality_windows: null
+  max_trajectories: null
+  images: null
+  heldout_runs: null
+  cache_dir: data/tarot_20k/cache
+model:
+  latent_dim: 64
+  state_tcn:
+    channels:
+    - 32
+    - 64
+    - 64
+    - 64
+    - 64
+    kernel_size: 3
+    dilations: null
+    convs_per_block: 2
+    dropout: 0.0
+  action_tcn:
+    channels:
+    - 16
+    - 32
+    - 32
+    - 32
+    - 32
+    kernel_size: 3
+    dilations: null
+    convs_per_block: 2
+    dropout: 0.0
+  context_mlp:
+    hidden:
+    - 128
+  latent_norm: layernorm
+  predictor:
+    type: parts_mlp
+    hidden:
+    - 256
+    - 256
+    action_embedding: 32
+    output_norm: layernorm
+    gru_hidden: 128
+    gru_update_bias: 3.0
+    ensemble_members: 4
+    moe_experts: 4
+    moe_hidden: null
+    parts:
+      hidden:
+      - 128
+      - 128
+      action_embedding: 16
+      message: 32
+      message_hidden:
+      - 64
+      code: 8
+      actions: own
+  encoder:
+    type: parts
+    parts: null
+    token_dim: 48
+    part_tcn:
+      channels:
+      - 32
+      - 48
+      - 48
+      - 48
+      - 48
+      kernel_size: 3
+      dilations: null
+      convs_per_block: 2
+      dropout: 0.0
+    time_tokens: 1
+    token_stride: 8
+    payload_tokens: 1
+    layers: 2
+    heads: 4
+    mlp_ratio: 2
+    dropout: 0.0
+    mask: alternate
+    readout: split
+    readout_hidden:
+    - 128
+    readout_skip: false
+    group_dims: null
+    global_dim: 32
+  anchor_head: true
+  target_encoder: shared
+  ema_momentum:
+  - 0.99
+  - 0.999
+  target_chunk: 8192
+  image: null
+  branch_norm: false
+pretrain:
+  steps: 40000
+  batch_size: 128
+  lr: 0.001
+  min_lr: 1.0e-05
+  warmup_steps: 2000
+  weight_decay: 1.0e-05
+  grad_clip: 0.5
+  rollout_curriculum:
+    start: 10
+    ramp_fraction: 0.3
+  sigreg:
+    weight: 20.0
+    projections: 128
+    knots: 17
+    t_max: 3.0
+    apply_to:
+    - context
+    rollout_steps: 8
+    per_group: false
+  state_anchor:
+    weight: 0.1
+  log_every: 100
+  eval_every: 1000
+  eval_batches: 20
+  checkpoint_every: 2000
+  keep_checkpoints: 3
+probe:
+  targets:
+  - delta_position_heading_x
+  - delta_position_heading_y
+  - delta_position_heading_z
+  - velocity_heading_x
+  - velocity_heading_y
+  - velocity_heading_z
+  - gravity_body_x
+  - gravity_body_y
+  - yaw_change
+  - angular_velocity_body_x
+  - angular_velocity_body_y
+  - angular_velocity_body_z
+  - joint_1_position
+  - joint_2_position
+  - joint_1_velocity
+  - joint_2_velocity
+  - gripper_opening
+  - payload_attached
+  hidden:
+  - 256
+  - 256
+  train_on: both
+  steps: 5000
+  batch_size: 128
+  lr: 0.001
+  min_lr: 1.0e-05
+  warmup_steps: 200
+  weight_decay: 1.0e-05
+  grad_clip: 1.0
+  log_every: 50
+  eval_every: 500
+  eval_batches: 20
+  checkpoint_every: 1000
+  keep_checkpoints: 3
+control_probe:
+  type: kinematic
+  targets:
+  - angular_velocity_body_x
+  - angular_velocity_body_y
+  - angular_velocity_body_z
+  - joint_1_position
+  - joint_2_position
+  - joint_1_velocity
+  - joint_2_velocity
+  - collective_thrust
+  hidden:
+  - 256
+  - 256
+  joint_kinematics: false
+  known_thrust_fraction: 0.75
+  train_on: both
+  steps: 12000
+  batch_size: 256
+  lr: 0.001
+  min_lr: 1.0e-05
+  warmup_steps: 300
+  weight_decay: 1.0e-05
+  grad_clip: 1.0
+  log_every: 100
+  eval_every: 1000
+  eval_batches: 16
+  checkpoint_every: 1000
+  keep_checkpoints: 2
+policy:
+  use_latent: true
+  hidden:
+  - 256
+  - 256
+  augment_fraction: 0.5
+  augment_position_m: 0.8
+  augment_velocity_mps: 1.0
+  augment_yaw_rad: 0.3
+  augment_integral_ms: 0.3
+  chunk: 1
+  preview_steps: []
+  first_step_weight: 3.0
+  relative_steps: true
+  steps: 12000
+  batch_size: 512
+  lr: 0.001
+  min_lr: 1.0e-05
+  warmup_steps: 300
+  weight_decay: 1.0e-05
+  grad_clip: 1.0
+  log_every: 100
+  eval_every: 1000
+  eval_batches: 16
+  checkpoint_every: 1000
+  keep_checkpoints: 2
+evaluate:
+  split: test
+  max_windows: 4096
+  batch_size: 128
+  report_horizons:
+  - 1
+  - 10
+  - 20
+  - 40
+  - 80
+visualize:
+  split: test
+  num_windows: 4
+  channels:
+  - delta_position_heading_x
+  - delta_position_heading_z
+  - velocity_heading_x
+  - angular_velocity_body_y
+  - joint_1_position
+  - gripper_opening

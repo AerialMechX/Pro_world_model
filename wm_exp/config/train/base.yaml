@@ -1,0 +1,57 @@
+# Training data and settings shared by every variant. Data: the base repository's Tarot dataset (datagen, 20,000
+# trajectories in 4 shards); paths are relative to this repository (put or link the shards in data/tarot_20k/).
+# Everything not set here takes the defaults in training/config.py.
+name: base
+seed: 0
+data:
+  runs:
+  - data/tarot_20k/shard_0
+  - data/tarot_20k/shard_1
+  - data/tarot_20k/shard_2
+  - data/tarot_20k/shard_3
+  action_interface: body_rate_thrust
+  actions: actions_requested
+  branches: train
+  branch_repeat: 10
+  exclude_status:
+  - numerical_error
+  - oscillation
+  quality_windows: null
+  cache_dir: data/tarot_20k/cache
+  observation_include:
+  - accelerometer_x
+  - accelerometer_y
+  - accelerometer_z
+  - linear_velocity_body_x
+  - linear_velocity_body_y
+  - linear_velocity_body_z
+  - gyroscope_x
+  - gyroscope_y
+  - gyroscope_z
+  - sin_joint_1
+  - cos_joint_1
+  - sin_joint_2
+  - cos_joint_2
+  - joint_1_velocity
+  - joint_2_velocity
+  - joint_1_present_current
+  - joint_2_present_current
+  - position_world_z
+  - attitude_w
+  - attitude_x
+  - attitude_y
+  - attitude_z
+  - odometry_sample_age_s
+  - joints_sample_age_s
+  train_stride: 5
+  eval_stride: 10
+model:
+  predictor:
+    output_norm: layernorm
+pretrain:
+  steps: 40000
+  batch_size: 128
+  warmup_steps: 2000
+  log_every: 100
+  eval_every: 1000
+  checkpoint_every: 2000

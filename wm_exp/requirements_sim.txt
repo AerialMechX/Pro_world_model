@@ -1,0 +1,12 @@
+# Planner / simulation / onboard (onboard/wm_planner.py with the base repository): Python 3.12, CPU only.
+# = the base repository's requirements (onboard/requirements.txt + torch), pinned to the versions used in simulation.
+# acados is built from source (v0.5.5, see setup.sh) and its Python interface installed with
+#   pip install -e $ACADOS_SOURCE_DIR/interfaces/acados_template
+# On the Orin use the Jetson PyTorch wheel instead of the torch line (see the base repository's onboard/README.md).
+torch==2.11.0
+numpy==2.5.3
+scipy==1.18.1
+pyyaml==6.0.3
+matplotlib==3.11.2
+casadi==3.7.2
+numba==0.68.0

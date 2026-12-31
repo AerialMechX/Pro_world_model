@@ -1,0 +1,8 @@
+# World-model and prober training (./run.sh train / prober / evaluate), in an environment of its own:
+# Python 3.12, a CUDA GPU recommended. The versions the shipped weights were trained with.
+torch==2.14.1
+numpy==2.2.6
+scipy==1.15.3
+pyyaml==6.0.3
+matplotlib==3.10.9
+numba==0.68.0

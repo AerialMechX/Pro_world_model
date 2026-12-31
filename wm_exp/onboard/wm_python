@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Python interpreter that wm_planner.py run hands to base scripts (sys.executable, and so JEPA_PYTHON in the Gazebo
+# suite): "wm_python <base>/mpc.py ARGS" runs onboard/wm_planner.py ARGS with that base repository, so the Gazebo MPC
+# server uses this repository's model; any other call runs the Python interpreter unchanged. WM_PYTHON: the
+# interpreter (set by wm_planner.py run; default: python3 on PATH).
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PY=${WM_PYTHON:-$(command -v python3)}
+if [[ "${1:-}" == */mpc.py ]]; then
+  base=$(cd "$(dirname "$1")" && pwd)
+  shift
+  PRO_ROOT=$base exec "$PY" "$HERE/wm_planner.py" "$@"
+fi
+exec "$PY" "$@"
